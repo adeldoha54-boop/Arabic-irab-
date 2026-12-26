@@ -1,0 +1,40 @@
+{
+"project": "Arabic-irab-",
+"reference": "النحو الوافي - عباس حسن",
+"status": "under_development_needs_review",
+"disclaimer": "مسودة أولية قيد التطوير؛ تتطلب مراجعة لغوية وبشرية قبل الاعتماد النهائي.",
+"rules": [
+{
+"id": "pronoun_accusative_detached",
+"pattern": "إياك",
+"role": "مفعول به لفعل محذوف تقديره أحذر",
+"case": "منصوب محلاً",
+"topic": "الضمائر المنفصلة / أسلوب التحذير",
+"verification": "needs_review"
+},
+{
+"id": "coordination_warning",
+"pattern": "و + اسم منصوب بعد إياك",
+"role": "معطوف منصوب أو مفعول به لفعل محذوف",
+"case": "منصوب",
+"topic": "العطف والتحذير",
+"verification": "needs_review"
+},
+{
+"id": "exclamation_ma_afala",
+"pattern": "ما + أفعلَ",
+"role": "ما نكرة تعجبية مبتدأ؛ أفعلَ فعل ماضٍ جامد للتعجب",
+"case": "مبني على الفتح (للفعل)",
+"topic": "أسلوب التعجب",
+"verification": "needs_review"
+},
+{
+"id": "passive_verb_five_nouns",
+"pattern": "فعل مبني للمجهول + ذو/ذوو",
+"role": "نائب فاعل",
+"case": "مرفوع بالواو لأنه من الأسماء الخمسة",
+"topic": "البناء للمجهول / الأسماء الخمسة",
+"verification": "needs_review"
+}
+]
+}
