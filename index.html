@@ -328,7 +328,27 @@
         render();
       });
     });
+let externalRules = null;
+let rulesMeta = null;
 
+async function loadRules() {
+  try {
+    const res = await fetch("./rules.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    externalRules = Array.isArray(data.rules) ? data.rules : null;
+    rulesMeta = {
+      reference: data.reference || "",
+      status: data.status || ""
+    };
+  } catch (e) {
+    console.warn("rules.json load failed:", e);
+  }
+}
+
+loadRules().then(() => {
+  if (typeof render === "function") render();
+});
     render();
   </script>
 </body>
