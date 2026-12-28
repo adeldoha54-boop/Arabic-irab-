@@ -1,1 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إعراب — وفق منهج الوافي (نسخة الجمل البسيطة)</title>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --card: #ffffff;
+      --text: #1f2421;
+      --muted: #66706a;
+      --accent: #1d5c4b;
+      --accent-soft: #e7f1ed;
+      --warn-bg: #fff5e6;
+      --warn-border: #e0a958;
+      --warn-text: #7a4b09;
+      --border: #dfe5e1;
+    }
 
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Tahoma", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 18px;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 15px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .btn-secondary {
+      background: #eef2f0;
+      color: var(--text);
+    }
+
+    .examples {
+      margin-top: 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .examples span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chip {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .result {
+      margin-top: 22px;
+    }
+
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 14px 16px;
+      border-radius: 12px;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .parse-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .parse-item {
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: #fcfdfb;
+    }
+
+    .word {
+      font-weight: bold;
+      font-size: 17px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .meaning {
+      font-size: 15px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>إعراب — وفق منهج الوافي</h1>
+      <p class="subtitle">
+        نسخة الجمل البسيطة فقط: مبتدأ وخبر، جار ومجرور، فعل ماضٍ، فعل مضارع، فعل أمر.
+        إذا كانت الجملة صعبة أو غير مخزّنة في التطبيق، يعتذر التطبيق ولا يعطي إعراباً خاطئاً.
+      </p>
+
+      <label for="sentenceInput">اكتب جملة بسيطة:</label>
+      <textarea id="sentenceInput" placeholder="مثال: الطالبُ مجتهدٌ — أو: جلسَ الولدُ في الصفِّ"></textarea>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="runParse()">أعرب</button>
+        <button class="btn-secondary" onclick="clearAll()">مسح</button>
+      </div>
+
+      <div class="examples">
+        <span>تجربة سريعة:</span>
+        <button class="chip" onclick="setExample('الطالبُ مجتهدٌ')">الطالبُ مجتهدٌ</button>
+        <button class="chip" onclick="setExample('جلسَ الولدُ في الصفِّ')">جلسَ الولدُ في الصفِّ</button>
+        <button class="chip" onclick="setExample('يكتبُ المعلمُ')">يكتبُ المعلمُ</button>
+        <button class="chip" onclick="setExample('اكتبْ الدرسَ')">اكتبْ الدرسَ</button>
+      </div>
+
+      <div id="result" class="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const PREPOSITIONS = new Set(["في", "من", "إلى", "على", "عن", "ب", "ل", "ك"]);
+
+    const PAST_VERBS = new Set([
+      "جلس", "ذهب", "كتب", "قرأ", "درس", "خرج", "دخل", "نام", "قام", "نجح", "فهم", "سمع", "شرب", "أكل",
+      "فتح", "أغلق", "لعب", "ركض", "سأل", "أجاب", "رجع", "وقف", "حمل", "وضع", "حفظ", "عرف", "زار", "ساعد", "ضحك", "ابتسم"
+    ]);
+
+    const PRESENT_VERBS = new Set([
+      "يجلس", "يذهب", "يكتب", "يقرأ", "يدرس", "يخرج", "يدخل", "ينام", "يقوم", "ينجح", "يفهم", "يسمع", "يشرب", "يأكل",
+      "تجلس", "تذهب", "تكتب", "تقرأ", "تدرس", "تخرج", "تدخل", "تنام", "تقوم", "تنجح", "تفهم", "تسمع", "تشرب", "تأكل",
+      "أكتب", "أدرس", "أقرأ", "أذهب", "أجلس", "نكتب", "نقرأ", "ندرس", "نذهب", "نجلس",
+      "يفتح", "يغلق", "يلعب", "يركض", "يسأل", "يجيب", "يرجع", "يقف", "يحمل", "يضع", "يحفظ", "يعرف", "يزور", "يساعد", "يضحك", "يبتسم",
+      "تفتح", "تغلق", "تلعب", "تركض", "تسأل", "تجيب", "ترجع", "تقف", "تحمل", "تضع", "تحفظ", "تعرف", "تزور", "تساعد", "تضحك", "تبتسم"
+    ]);
+
+    const IMPERATIVE_VERBS = new Set([
+      "اجلس", "اذهب", "اكتب", "اقرأ", "ادرس", "اخرج", "ادخل", "قم", "قف", "اسمع", "اشرب", "كل",
+      "افتح", "أغلق", "العب", "اركض", "اسأل", "ارجع", "احمل", "ضع", "احفظ", "زر", "ساعد", "ابتسم"
+    ]);
+
+    const NOUNS = new Set([
+      "الطالب", "الطالبة", "الولد", "البنت", "المعلم", "المعلمة", "الكتاب", "الدرس", "البيت", "الصف", "المدرسة",
+      "السماء", "الشمس", "القمر", "الباب", "المكتب", "الماء", "الورد", "المدينة", "الوقت", "العلم",
+      "الأستاذ", "التلميذ", "الطبيب", "الطبيبة", "المهندس", "المهندسة", "القلم", "الدفتر", "السبورة", "الحقيبة",
+      "الكرسي", "الطاولة", "النافذة", "الشجرة", "الحديقة", "البحر", "النهر", "الجبل", "الطريق",
+      "مجتهد", "مجتهدة", "جميل", "جميلة", "كبير", "كبيرة", "صغير", "صغيرة", "مفيد", "مفيدة", "سعيد", "سعيدة", "نظيف", "نظيفة",
+      "كسول", "كسولة", "ذكي", "ذكية", "نشيط", "نشيطة", "طويل", "طويلة", "قصير", "قصيرة", "واسع", "واسعة", "كريم", "كريمة", "صادق", "صادقة"
+    ]);
+
+    function stripDiacritics(text) {
+      return text.replace(/[\u064B-\u065F\u0670]/g, "").trim();
+    }
+
+    function normalizePrep(token) {
+      if (PREPOSITIONS.has(token)) return token;
+      if (token.length > 1 && ["ب", "ل", "ك"].includes(token[0])) {
+        return token[0];
+      }
+      return null;
+    }
+
+    function classifyWord(rawWord) {
+      const clean = stripDiacritics(rawWord);
+
+      if (PREPOSITIONS.has(clean)) {
+        return { type: "prep", word: rawWord, clean };
+      }
+
+      const attachedPrep = normalizePrep(clean);
+      if (attachedPrep && clean.length > 1) {
+        const rest = clean.slice(1);
+        if (NOUNS.has(rest) || rest.startsWith("ال")) {
+          return {
+            type: "attached_prep_noun",
+            word: rawWord,
+            prep: attachedPrep,
+            noun: rest
+          };
+        }
+      }
+
+      if (PAST_VERBS.has(clean)) {
+        return { type: "past_verb", word: rawWord, clean };
+      }
+
+      if (PRESENT_VERBS.has(clean)) {
+        return { type: "present_verb", word: rawWord, clean };
+      }
+
+      if (IMPERATIVE_VERBS.has(clean)) {
+        return { type: "imperative_verb", word: rawWord, clean };
+      }
+
+      if (NOUNS.has(clean)) {
+        return { type: "noun", word: rawWord, clean };
+      }
+
+      return { type: "unknown", word: rawWord, clean };
+    }
+
+    function parseSimpleSentence(input) {
+      const trimmed = input.trim();
+      if (!trimmed) {
+        return { ok: false, message: "اكتبي جملة بسيطة أولاً." };
+      }
+
+      const rawTokens = trimmed.split(/\s+/);
+      if (rawTokens.length < 2 || rawTokens.length > 5) {
+        return {
+          ok: false,
+          message: "لا أستطيع إعراب هذه الجملة؛ هذا التطبيق مخصص للجمل البسيطة القصيرة فقط، وهذا التركيب خارج النطاق المخزّن."
+        };
+      }
+
+      const tokens = rawTokens.map(classifyWord);
+
+      if (tokens.some(t => t.type === "unknown")) {
+        return {
+          ok: false,
+          message: "لا أستطيع إعراب هذه الجملة؛ يوجد فيها كلمة أو تركيب غير مخزّن في التطبيق."
+        };
+      }
+
+      if (tokens.length === 2 && tokens[0].type === "noun" && tokens[1].type === "noun") {
+        return {
+          ok: true,
+          items: [
+            { word: tokens[0].word, parse: "مبتدأ مرفوع وعلامة رفعه الضمة الظاهرة." },
+            { word: tokens[1].word, parse: "خبر مرفوع وعلامة رفعه الضمة الظاهرة." }
+          ]
+        };
+      }
+
+      if (tokens[0].type === "past_verb") {
+        if (tokens.length === 2 && tokens[1].type === "noun") {
+          return {
+            ok: true,
+            items: [
+              { word: tokens[0].word, parse: "فعل ماضٍ مبني على الفتح." },
+              { word: tokens[1].word, parse: "فاعل مرفوع وعلامة رفعه الضمة الظاهرة." }
+            ]
+          };
+        }
+        if (tokens.length === 3 && tokens[1].type === "noun" && tokens[2].type === "noun") {
+          return {
+            ok: true,
+            items: [
+              { word: tokens[0].word, parse: "فعل ماضٍ مبني على الفتح." },
+              { word: tokens[1].word, parse: "فاعل مرفوع وعلامة رفعه الضمة الظاهرة." },
+              { word: tokens[2].word, parse: "مفعول به منصوب وعلامة نصبه الفتحة الظاهرة." }
+            ]
+          };
+        }
+        if (tokens.length === 4 && tokens[1].type === "noun" && tokens[2].type === "prep" && tokens[3].type === "noun") {
+          return {
+            ok: true,
+            items: [
+              { word: tokens[0].word, parse: "فعل ماضٍ مبني على الفتح." },
+              { word: tokens[1].word, parse: "فاعل مرفوع وعلامة رفعه الضمة الظاهرة." },
+              { word: tokens[2].word, parse: "حرف جر مبني لا محل له من الإعراب." },
+              { word: tokens[3].word, parse: "اسم مجرور بحرف الجر وعلامة جره الكسرة الظاهرة." }
+            ]
+          };
+        }
+      }
+
+      if (tokens[0].type === "present_verb") {
+        if (tokens.length === 2 && tokens[1].type === "noun") {
+          return {
+            ok: true,
+            items: [
+              { word: tokens[0].word, parse: "فعل مضارع مرفوع وعلامة رفعه الضمة الظاهرة." },
+              { word: tokens[1].word, parse: "فاعل مرفوع وعلامة رفعه الضمة الظاهرة." }
+            ]
+          };
+        }
+        if (tokens.length === 3 && tokens[1].type === "noun" && tokens[2].type === "noun") {
+          return {
+            ok: true,
+            items: [
+              { word: tokens[0].word, parse: "فعل مضارع مرفوع وعلامة رفعه الضمة الظاهرة." },
+              { word: tokens[1].word, parse: "فاعل مرفوع وعلامة رفعه الضمة الظاهرة." },
+              { word: tokens[2].word, parse: "مفعول به منصوب وعلامة نصبه الفتحة الظاهرة." }
+            ]
+          };
+        }
+        if (tokens.length === 4 && tokens[1].type === "noun" && tokens[2].type === "prep" && tokens[3].type === "noun") {
+          return {
+            ok: true,
+            items: [
+              { word: tokens[0].word, parse: "فعل مضارع مرفوع وعلامة رفعه الضمة الظاهرة." },
+              { word: tokens[1].word, parse: "فاعل مرفوع وعلامة رفعه الضمة الظاهرة." },
+              { word: tokens[2].word, parse: "حرف جر مبني لا محل له من الإعراب." },
+              { word: tokens[3].word, parse: "اسم مجرور بحرف الجر وعلامة جره الكسرة الظاهرة." }
+            ]
+          };
+        }
+      }
+
+      if (tokens[0].type === "imperative_verb") {
+        if (tokens.length === 1) {
+          return {
+            ok: true,
+            items: [
+              { word: tokens[0].word, parse: "فعل أمر مبني على السكون، والفاعل ضمير مستتر تقديره أنت." }
+            ]
+          };
+        }
+        if (tokens.length === 2 && tokens[1].type === "noun") {
+          return {
+            ok: true,
+            items: [
+              { word: tokens[0].word, parse: "فعل أمر مبني على السكون، والفاعل ضمير مستتر تقديره أنت." },
+              { word: tokens[1].word, parse: "مفعول به منصوب وعلامة نصبه الفتحة الظاهرة." }
+            ]
+          };
+        }
+        if (tokens.length === 3 && tokens[1].type === "prep" && tokens[2].type === "noun") {
+          return {
+            ok: true,
+            items: [
+              { word: tokens[0].word, parse: "فعل أمر مبني على السكون، والفاعل ضمير مستتر تقديره أنت." },
+              { word: tokens[1].word, parse: "حرف جر مبني لا محل له من الإعراب." },
+              { word: tokens[2].word, parse: "اسم مجرور بحرف الجر وعلامة جره الكسرة الظاهرة." }
+            ]
+          };
+        }
+      }
+
+      if (tokens.length === 2 && tokens[0].type === "prep" && tokens[1].type === "noun") {
+        return {
+          ok: true,
+          items: [
+            { word: tokens[0].word, parse: "حرف جر مبني لا محل له من الإعراب." },
+            { word: tokens[1].word, parse: "اسم مجرور بحرف الجر وعلامة جره الكسرة الظاهرة." }
+          ]
+        };
+      }
+
+      return {
+        ok: false,
+        message: "لا أستطيع إعراب هذه الجملة؛ هذا التركيب أدق أو أصعب من القواعد البسيطة المخزّنة في التطبيق."
+      };
+    }
+
+    function runParse() {
+      const input = document.getElementById("sentenceInput").value;
+      const resultEl = document.getElementById("result");
+      const out = parseSimpleSentence(input);
+
+      if (!out.ok) {
+        resultEl.innerHTML = `<div class="notice">${out.message}</div>`;
+        return;
+      }
+
+      const html = out.items
+        .map(item => `
+          <div class="parse-item">
+            <div class="word">${item.word}</div>
+            <div class="meaning">${item.parse}</div>
+          </div>
+        `)
+        .join("");
+
+      resultEl.innerHTML = `<div class="parse-list">${html}</div>`;
+    }
+
+    function setExample(text) {
+      document.getElementById("sentenceInput").value = text;
+      runParse();
+    }
+
+    function clearAll() {
+      document.getElementById("sentenceInput").value = "";
+      document.getElementById("result").innerHTML = "";
+    }
+  </script>
+</body>
+</html>
